@@ -2,7 +2,7 @@
 
 A 3D off-road driving game made with Unity. Drive your truck across the desert, collect all 10 hidden cars as fast as you can, and don't fall into the lake.
 
-**Play it on itch.io:** [add your game link here]
+**Play it on itch.io:** [https://el-wess.itch.io/desert-drive]
 
 ## Features
 
@@ -52,6 +52,3 @@ Some third-party asset packs may not be included in this repository. If objects 
 
 Oussama Ben Hmida
 
-## Credits
-
-Third-party models, terrain textures and music belong to their respective authors. [List the asset names and authors here]
