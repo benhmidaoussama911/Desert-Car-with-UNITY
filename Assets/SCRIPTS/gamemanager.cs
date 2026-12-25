@@ -10,6 +10,14 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI timerText;
     public TextMeshProUGUI winText;
 
+    public Transform player;
+    public Renderer lakeWater;
+    public float waterDepth = 0f;
+    public float fallDepth = 10f;
+
+    public AudioSource sfx;
+    public AudioClip coinSound, loseSound;
+
     int totalCoins;
     int collected;
     float timer;
@@ -38,15 +46,43 @@ public class GameManager : MonoBehaviour
 
         timer += Time.deltaTime;
         timerText.text = "Time: " + timer.ToString("F1") + " s";
+
+        if (FellInWater())
+            Lose("You fell in the water!\nPress R to restart");
+        else if (FellOffMap())
+            Lose("You fell off the map!\nPress R to restart");
+    }
+
+    bool FellInWater()
+    {
+        Bounds b = lakeWater.bounds;
+        Vector3 p = player.position;
+        return p.x > b.min.x && p.x < b.max.x &&
+               p.z > b.min.z && p.z < b.max.z &&
+               p.y < b.center.y - waterDepth;
+    }
+
+    bool FellOffMap()
+    {
+        Terrain t = Terrain.activeTerrain;
+        Vector3 o = t.transform.position;
+        Vector3 s = t.terrainData.size;
+        Vector3 p = player.position;
+        return p.x < o.x || p.x > o.x + s.x ||
+               p.z < o.z || p.z > o.z + s.z ||
+               p.y < o.y - fallDepth;
     }
 
     public void CollectCoin()
     {
+        if (finished) return;
+
         collected++;
+        sfx.PlayOneShot(coinSound);
         UpdateCoinText();
 
         if (collected >= totalCoins)
-            Finish();
+            Win();
     }
 
     void UpdateCoinText()
@@ -54,10 +90,8 @@ public class GameManager : MonoBehaviour
         coinText.text = "Coins: " + collected + " / " + totalCoins;
     }
 
-    void Finish()
+    void Win()
     {
-        finished = true;
-
         float best = PlayerPrefs.GetFloat("BestTime", float.MaxValue);
         if (timer < best)
         {
@@ -65,8 +99,21 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetFloat("BestTime", best);
         }
 
-        winText.text = "All coins collected!\nTime: " + timer.ToString("F1") +
-                       " s\nBest: " + best.ToString("F1") + " s\nPress R to restart";
+        EndGame("All coins collected!\nTime: " + timer.ToString("F1") +
+                " s\nBest: " + best.ToString("F1") + " s\nPress R to restart");
+    }
+
+    void Lose(string message)
+    {
+        sfx.PlayOneShot(loseSound);
+        EndGame(message);
+    }
+
+    void EndGame(string message)
+    {
+        finished = true;
+        winText.text = message;
         winText.gameObject.SetActive(true);
+        player.GetComponent<Rigidbody>().isKinematic = true;
     }
 }
